@@ -127,7 +127,7 @@ public partial class App : Application
             }
 
             _speechBubble.ShowMessage(
-                $"Chúc mừng bạn đã hoàn thành phiên \"{snapshot.Goal}\"!",
+                _dialogues.GetSessionCompletedLine(snapshot.Goal),
                 showWhitelistButton: false,
                 autoHideAfter: TimeSpan.FromSeconds(6));
         };

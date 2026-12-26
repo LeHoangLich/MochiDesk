@@ -130,7 +130,7 @@
   - **Phụ thuộc:** Task 6.1.
   - **Cách kiểm chứng (DoD):** Chạy thông suốt toàn luồng người dùng cuối từ mở app -> bắt đầu phiên -> xao nhãng -> bấm *"Đang làm việc mà!"* -> mở Trung tâm Quyền riêng tư & System Tray; `dotnet test` pass 100%.
 
-- [ ] **Task 6.3: Mở rộng kho thoại tiếng Việt & Kiểm thử tích hợp toàn luồng MVP**
+- [x] **Task 6.3: Mở rộng kho thoại tiếng Việt & Kiểm thử tích hợp toàn luồng MVP**
   - **Mục tiêu:** Mở rộng kho câu thoại tiếng Việt tự nhiên (tối thiểu 15 câu/cấp độ x 3 cấp độ + lời chúc khi hoàn thành phiên), kiểm thử tích hợp toàn bộ tiêu chí nghiệm thu bản MVP và đo lại RAM/CPU bản Release.
   - **File / Module tác động:** `src/MochiDesk.App/Services/DialogueRepository.cs`, `tests/MochiDesk.Tests/DialogueAndViewsTests.cs`.
   - **Phụ thuộc:** Task 6.2.
