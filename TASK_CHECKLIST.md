@@ -80,7 +80,7 @@
 
 ## Giai đoạn 4: Lưu trữ cục bộ, Regex Sanitizer & Luồng Phiên tập trung (Local Data & Focus Core)
 
-- [ ] **Task 4.1: Hệ thống lưu trữ cài đặt & Cache AI cục bộ (`%LocalAppData%\MochiDesk\`)**
+- [x] **Task 4.1: Hệ thống lưu trữ cài đặt & Cache AI cục bộ (`%LocalAppData%\MochiDesk\`)**
   - **Mục tiêu:** Lưu/đọc cấu hình người dùng (`UserSettings`: Blocklist tùy chỉnh, Whitelist vĩnh viễn, mức cà khịa, ngưỡng nhắc mặc định 3 phút, vị trí pet, bật/tắt khởi động cùng Windows, `DeviceId` ẩn danh ngẫu nhiên) và bộ đệm phân loại AI (`AiClassificationCache`, TTL 7 ngày theo khóa `process + sanitizedTitle + focusGoal`) dưới dạng JSON cục bộ an toàn (ghi atomic, tự phục hồi mặc định nếu file hỏng).
   - **File / Module tác động:** `src/MochiDesk.App/Models/UserSettings.cs`, `src/MochiDesk.App/Services/SettingsStore.cs`, `src/MochiDesk.App/Services/AiClassificationCache.cs`, `tests/MochiDesk.Tests/SettingsAndCacheTests.cs`.
   - **Phụ thuộc:** Task 4.0.
