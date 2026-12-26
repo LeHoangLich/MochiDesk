@@ -1,0 +1,15 @@
+# Microsoft Office / Word temporary lock files
+~$*
+
+# .NET / WPF / Visual Studio build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+Desktop.ini
