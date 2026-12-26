@@ -54,7 +54,7 @@
   - **Phụ thuộc:** Task 2.2.
   - **Cách kiểm chứng (DoD):** Chạy thực tế trên Windows 11: click xuyên vùng trống quanh pet 100% không khựng; kéo thả thân pet mượt; đang gõ trong Notepad/VS Code khi pet đổi trạng thái không bị mất con trỏ bàn phím; không bị thanh Taskbar che ở DPI 125%/150%.
 
-- [ ] **Task 3.2: Bong bóng thoại cà khịa tiếng Việt, nút *"Đang làm việc mà!"* & Cửa sổ Nhật ký**
+- [x] **Task 3.2: Bong bóng thoại cà khịa tiếng Việt, nút *"Đang làm việc mà!"* & Cửa sổ Nhật ký**
   - **Mục tiêu:** Xây kho câu thoại tiếng Việt nội bộ (3 mức: *Hiền lành* / *Bạn thân nhắc bài* / *Cà khịa mặn* đổi được từ menu pet); hiển thị bong bóng thoại cạnh pet tự ẩn mượt mà **không cướp focus**, có nút 1 chạm *"Đang làm việc mà!"* nối vào Local Whitelist; và dựng `LogWindow` hiển thị minh bạch các sự kiện đã đọc/phân loại/bỏ qua ẩn danh.
   - **File / Module tác động:** `src/MochiDesk.App/Services/DialogueRepository.cs`, `src/MochiDesk.App/Views/SpeechBubbleControl.xaml`, `src/MochiDesk.App/Views/SpeechBubbleControl.xaml.cs`, `src/MochiDesk.App/Views/LogWindow.xaml`, `src/MochiDesk.App/Views/LogWindow.xaml.cs`.
   - **Phụ thuộc:** Task 3.1.
