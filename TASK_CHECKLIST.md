@@ -38,7 +38,7 @@
   - **Phụ thuộc:** Task 1.2.
   - **Cách kiểm chứng (DoD):** Unit test pass 100% cho các ca Zalo/Messenger/Incognito/Ẩn danh; khẳng định không có bất kỳ chuỗi nhạy cảm nào xuất hiện trong log entry của các app bị chặn.
 
-- [ ] **Task 2.2: Bộ phân loại luật cục bộ (Local Rule Engine) & Whitelist nhanh chống bắt nhầm**
+- [x] **Task 2.2: Bộ phân loại luật cục bộ (Local Rule Engine) & Whitelist nhanh chống bắt nhầm**
   - **Mục tiêu:** Phân loại cửa sổ không thuộc Blocklist thành 3 nhóm (`Work`, `Distraction`, `Ambiguous`) bằng bộ luật cục bộ mẫu; cài đặt **Local Whitelist trong phiên** (phục vụ nút *"Đang làm việc mà!"*) để người dùng ghi đè ngay ca bị bắt nhầm sang `Work`; kèm bộ đếm ngưỡng thời gian xao nhãng (cho phép đặt ngưỡng ngắn ~10 giây trong chế độ Tech Spike để dễ nghiệm thu).
   - **File / Module tác động:** `src/MochiDesk.App/Models/ActivityCategory.cs`, `src/MochiDesk.App/Services/LocalContextClassifier.cs`, `src/MochiDesk.App/Services/FocusTrackerService.cs`, `tests/MochiDesk.Tests/LocalContextClassifierTests.cs`.
   - **Phụ thuộc:** Task 2.1.
