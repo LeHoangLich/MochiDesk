@@ -48,7 +48,7 @@
 
 ## Giai đoạn 3: Giao diện Pet trong suốt, Phản hồi cà khịa & Nghiệm thu PoC
 
-- [ ] **Task 3.1: Cửa sổ Pet trong suốt Always-on-top, Click-through & Không cướp Focus**
+- [x] **Task 3.1: Cửa sổ Pet trong suốt Always-on-top, Click-through & Không cướp Focus**
   - **Mục tiêu:** Dựng cửa sổ Pet (`AllowsTransparency="True"`, `Topmost="True"`, Win32 `WS_EX_NOACTIVATE` + `WS_EX_TOOLWINDOW`) với tạo hình 2D placeholder cho 3 trạng thái (`Working`, `Sleeping/Paused`, `Distracted`). Vùng trống click xuyên 100% xuống app dưới; bấm trúng thân pet kéo-thả đổi vị trí (tính theo `WorkArea` chuẩn DPI) và click phải mở menu nhanh (*Tạm dừng*, *Ẩn 1 giờ*, *Xem Nhật ký*, *Thoát*).
   - **File / Module tác động:** `src/MochiDesk.App/Services/Win32WindowStyles.cs`, `src/MochiDesk.App/Views/PetWindow.xaml`, `src/MochiDesk.App/Views/PetWindow.xaml.cs`.
   - **Phụ thuộc:** Task 2.2.
