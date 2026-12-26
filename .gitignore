@@ -1,5 +1,8 @@
 # Microsoft Office / Word temporary lock files
 ~$*
+~$*.docx
+~$*.xlsx
+~$*.pptx
 
 # .NET / WPF / Visual Studio build outputs
 bin/
@@ -7,7 +10,11 @@ obj/
 .vs/
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
 TestResults/
+*.nupkg
+*.snupkg
 
 # OS / editor junk
 .DS_Store
