@@ -5,17 +5,22 @@ namespace MochiDesk.App.Services;
 
 /// <summary>
 /// Orchestrates blocklist filtering, local classification, distraction timing,
-/// and one-tap session whitelisting without polling when the user is working.
+/// focus session gating, and one-tap whitelisting without polling when working.
 /// </summary>
 public sealed class FocusTrackerService : IDisposable
 {
     private readonly PrivacyBlocklist _blocklist;
     private readonly LocalContextClassifier _classifier;
     private readonly TransparencyLogService _logService;
+    private readonly FocusSessionService? _sessionService;
+    private readonly IAiContextResolver? _aiResolver;
+    private readonly bool _requireActiveSession;
+    private readonly Action<string>? _onPermanentWhitelistAdded;
     private readonly Func<DateTimeOffset> _clock;
     private readonly Timer _distractionTimer;
     private readonly object _syncRoot = new();
 
+    private CancellationTokenSource? _aiCts;
     private DateTimeOffset? _distractionStartedAt;
     private bool _distractionNotified;
     private bool _disposed;
@@ -25,13 +30,31 @@ public sealed class FocusTrackerService : IDisposable
         LocalContextClassifier classifier,
         TransparencyLogService logService,
         TimeSpan? distractionThreshold = null,
-        Func<DateTimeOffset>? clock = null)
+        Func<DateTimeOffset>? clock = null,
+        FocusSessionService? sessionService = null,
+        bool requireActiveSession = false,
+        Action<string>? onPermanentWhitelistAdded = null,
+        IAiContextResolver? aiResolver = null)
     {
         _blocklist = blocklist ?? throw new ArgumentNullException(nameof(blocklist));
         _classifier = classifier ?? throw new ArgumentNullException(nameof(classifier));
         _logService = logService ?? throw new ArgumentNullException(nameof(logService));
         DistractionThreshold = distractionThreshold ?? TimeSpan.FromSeconds(10);
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
+        _sessionService = sessionService;
+        _requireActiveSession = requireActiveSession;
+        _onPermanentWhitelistAdded = onPermanentWhitelistAdded;
+        _aiResolver = aiResolver;
+
+        if (_requireActiveSession)
+        {
+            CurrentMood = PetMoodState.Idle;
+        }
+
+        if (_sessionService is not null)
+        {
+            _sessionService.SessionChanged += OnSessionChanged;
+        }
 
         _distractionTimer = new Timer(1000)
         {
@@ -44,17 +67,33 @@ public sealed class FocusTrackerService : IDisposable
     public event EventHandler<PetMoodState>? MoodChanged;
     public event EventHandler<WindowContext>? DistractionThresholdReached;
 
-    public TimeSpan DistractionThreshold { get; }
+    public TimeSpan DistractionThreshold { get; private set; }
     public PetMoodState CurrentMood { get; private set; } = PetMoodState.Working;
     public bool IsPaused { get; private set; }
     public WindowContext? CurrentTrackedContext { get; private set; }
     public ActivityCategory? CurrentCategory { get; private set; }
+    internal Task? PendingAiTask { get; private set; }
+
+    public void SetDistractionThreshold(TimeSpan threshold)
+    {
+        if (threshold < TimeSpan.FromSeconds(5))
+        {
+            throw new ArgumentOutOfRangeException(nameof(threshold));
+        }
+
+        lock (_syncRoot)
+        {
+            DistractionThreshold = threshold;
+        }
+    }
 
     public void ProcessWindowContext(WindowContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         PetMoodState? moodToEmit = null;
+        CancellationTokenSource? aiCtsToStart = null;
+        string focusGoal = string.Empty;
 
         lock (_syncRoot)
         {
@@ -62,6 +101,13 @@ public sealed class FocusTrackerService : IDisposable
             {
                 return;
             }
+
+            if (_requireActiveSession && _sessionService?.State != FocusSessionState.Running)
+            {
+                return;
+            }
+
+            CancelPendingAiInternal();
 
             if (_blocklist.IsBlocked(context))
             {
@@ -92,6 +138,13 @@ public sealed class FocusTrackerService : IDisposable
                 {
                     ResetDistractionTracking();
                     moodToEmit = SetMoodInternal(PetMoodState.Working);
+
+                    if (result.Category == ActivityCategory.Ambiguous && _aiResolver is not null)
+                    {
+                        focusGoal = _sessionService?.GetSnapshot().Goal ?? string.Empty;
+                        _aiCts = new CancellationTokenSource();
+                        aiCtsToStart = _aiCts;
+                    }
                 }
             }
         }
@@ -99,6 +152,11 @@ public sealed class FocusTrackerService : IDisposable
         if (moodToEmit.HasValue)
         {
             MoodChanged?.Invoke(this, moodToEmit.Value);
+        }
+
+        if (aiCtsToStart is not null && _aiResolver is not null)
+        {
+            PendingAiTask = ResolveAmbiguousWithAiAsync(context, focusGoal, aiCtsToStart.Token);
         }
     }
 
@@ -111,6 +169,12 @@ public sealed class FocusTrackerService : IDisposable
         {
             if (_disposed || IsPaused || _distractionNotified || _distractionStartedAt is null)
             {
+                return;
+            }
+
+            if (_requireActiveSession && _sessionService?.State != FocusSessionState.Running)
+            {
+                ResetDistractionTracking();
                 return;
             }
 
@@ -142,9 +206,10 @@ public sealed class FocusTrackerService : IDisposable
         }
     }
 
-    public void WhitelistCurrentWindow()
+    public void WhitelistCurrentWindow(bool permanent = false)
     {
         PetMoodState? moodToEmit;
+        string? addedPermanentKey = null;
 
         lock (_syncRoot)
         {
@@ -153,11 +218,24 @@ public sealed class FocusTrackerService : IDisposable
                 return;
             }
 
-            _classifier.AddToSessionWhitelist(CurrentTrackedContext);
+            if (permanent)
+            {
+                addedPermanentKey = _classifier.AddPermanentWhitelist(CurrentTrackedContext);
+            }
+            else
+            {
+                _classifier.AddToSessionWhitelist(CurrentTrackedContext);
+            }
+
             _logService.RecordWhitelisted(CurrentTrackedContext);
             CurrentCategory = ActivityCategory.Work;
             ResetDistractionTracking();
-            moodToEmit = SetMoodInternal(IsPaused ? PetMoodState.Paused : PetMoodState.Working);
+            moodToEmit = SetMoodInternal(GetDefaultActiveMoodInternal());
+        }
+
+        if (addedPermanentKey is not null)
+        {
+            _onPermanentWhitelistAdded?.Invoke(addedPermanentKey);
         }
 
         if (moodToEmit.HasValue)
@@ -185,7 +263,7 @@ public sealed class FocusTrackerService : IDisposable
             }
             else
             {
-                moodToEmit = SetMoodInternal(PetMoodState.Working);
+                moodToEmit = SetMoodInternal(GetDefaultActiveMoodInternal());
             }
         }
 
@@ -205,9 +283,143 @@ public sealed class FocusTrackerService : IDisposable
             }
 
             _disposed = true;
+            CancelPendingAiInternal();
+            if (_sessionService is not null)
+            {
+                _sessionService.SessionChanged -= OnSessionChanged;
+            }
+
             _distractionTimer.Stop();
             _distractionTimer.Dispose();
         }
+    }
+
+    private async Task ResolveAmbiguousWithAiAsync(WindowContext context, string focusGoal, CancellationToken cancellationToken)
+    {
+        if (_aiResolver is null)
+        {
+            return;
+        }
+
+        AiClassificationOutcome outcome;
+        try
+        {
+            outcome = await _aiResolver.ResolveAmbiguousAsync(context, focusGoal, cancellationToken);
+        }
+        catch
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested || outcome.UsedFallback)
+        {
+            return;
+        }
+
+        lock (_syncRoot)
+        {
+            if (_disposed || IsPaused || cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (_requireActiveSession && _sessionService?.State != FocusSessionState.Running)
+            {
+                return;
+            }
+
+            if (CurrentTrackedContext?.WindowHandle != context.WindowHandle ||
+                !string.Equals(CurrentTrackedContext.WindowTitle, context.WindowTitle, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            CurrentCategory = outcome.Category;
+            if (outcome.Category == ActivityCategory.Distraction)
+            {
+                _distractionStartedAt = _clock();
+                _distractionNotified = false;
+                _distractionTimer.Start();
+            }
+        }
+    }
+
+    private void CancelPendingAiInternal()
+    {
+        if (_aiCts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _aiCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        _aiCts.Dispose();
+        _aiCts = null;
+    }
+
+    private void OnSessionChanged(object? sender, FocusSessionSnapshot snapshot)
+    {
+        PetMoodState? moodToEmit;
+
+        lock (_syncRoot)
+        {
+            if (_disposed || !_requireActiveSession)
+            {
+                return;
+            }
+
+            switch (snapshot.State)
+            {
+                case FocusSessionState.Running:
+                    moodToEmit = SetMoodInternal(IsPaused ? PetMoodState.Paused : PetMoodState.Working);
+                    break;
+                case FocusSessionState.Paused:
+                    ResetDistractionTracking();
+                    moodToEmit = SetMoodInternal(PetMoodState.Paused);
+                    break;
+                case FocusSessionState.Idle:
+                case FocusSessionState.Completed:
+                    ResetDistractionTracking();
+                    CurrentTrackedContext = null;
+                    CurrentCategory = null;
+                    moodToEmit = SetMoodInternal(PetMoodState.Idle);
+                    break;
+                default:
+                    moodToEmit = null;
+                    break;
+            }
+        }
+
+        if (moodToEmit.HasValue)
+        {
+            MoodChanged?.Invoke(this, moodToEmit.Value);
+        }
+    }
+
+    private PetMoodState GetDefaultActiveMoodInternal()
+    {
+        if (IsPaused)
+        {
+            return PetMoodState.Paused;
+        }
+
+        if (_requireActiveSession)
+        {
+            return _sessionService?.State switch
+            {
+                FocusSessionState.Running => PetMoodState.Working,
+                FocusSessionState.Paused => PetMoodState.Paused,
+                _ => PetMoodState.Idle
+            };
+        }
+
+        return PetMoodState.Working;
     }
 
     private void ResetDistractionTracking()

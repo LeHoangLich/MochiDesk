@@ -20,3 +20,11 @@ TestResults/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Node / Cloudflare Workers
+node_modules/
+.wrangler/
+.dev.vars
+
+# Release packaging output
+dist/

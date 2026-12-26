@@ -69,11 +69,39 @@ public sealed class TransparencyLogService
         return entry;
     }
 
+    public TransparencyLogEntry RecordAiSent(
+        DateTimeOffset timestamp,
+        string processName,
+        string sanitizedTitle,
+        string? focusGoal,
+        string resultLabel)
+    {
+        string goalPart = string.IsNullOrWhiteSpace(focusGoal) ? "(không có mục tiêu)" : focusGoal.Trim();
+        string titlePart = string.IsNullOrWhiteSpace(sanitizedTitle) ? "(không có tiêu đề)" : sanitizedTitle;
+
+        var entry = new TransparencyLogEntry(
+            timestamp,
+            TransparencyLogAction.AiSent,
+            $"{processName} — \"{titlePart}\" [Mục tiêu: {goalPart}]",
+            $"AI → {resultLabel}");
+
+        Append(entry);
+        return entry;
+    }
+
     public IReadOnlyList<TransparencyLogEntry> GetEntries()
     {
         lock (_syncRoot)
         {
             return [.. _entries];
+        }
+    }
+
+    public IReadOnlyList<TransparencyLogEntry> GetAiSentEntries()
+    {
+        lock (_syncRoot)
+        {
+            return _entries.Where(e => e.Action == TransparencyLogAction.AiSent).ToList();
         }
     }
 

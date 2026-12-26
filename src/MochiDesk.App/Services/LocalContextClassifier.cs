@@ -127,6 +127,7 @@ public sealed class LocalContextClassifier
     };
 
     private readonly HashSet<string> _sessionWhitelist = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _permanentWhitelist = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _syncRoot = new();
 
     public void AddToSessionWhitelist(WindowContext context)
@@ -137,6 +138,60 @@ public sealed class LocalContextClassifier
         lock (_syncRoot)
         {
             _sessionWhitelist.Add(key);
+        }
+    }
+
+    public string AddPermanentWhitelist(WindowContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        string key = BuildWhitelistKey(context);
+        lock (_syncRoot)
+        {
+            _permanentWhitelist.Add(key);
+        }
+
+        return key;
+    }
+
+    public void LoadPermanentWhitelist(IEnumerable<string>? keys)
+    {
+        lock (_syncRoot)
+        {
+            _permanentWhitelist.Clear();
+            if (keys is null)
+            {
+                return;
+            }
+
+            foreach (string key in keys)
+            {
+                if (!string.IsNullOrWhiteSpace(key))
+                {
+                    _permanentWhitelist.Add(key.Trim());
+                }
+            }
+        }
+    }
+
+    public bool RemovePermanentWhitelistKey(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return false;
+        }
+
+        lock (_syncRoot)
+        {
+            return _permanentWhitelist.Remove(key.Trim());
+        }
+    }
+
+    public IReadOnlyList<string> GetPermanentWhitelistKeys()
+    {
+        lock (_syncRoot)
+        {
+            return [.. _permanentWhitelist];
         }
     }
 
@@ -155,7 +210,7 @@ public sealed class LocalContextClassifier
         string key = BuildWhitelistKey(context);
         lock (_syncRoot)
         {
-            return _sessionWhitelist.Contains(key);
+            return _sessionWhitelist.Contains(key) || _permanentWhitelist.Contains(key);
         }
     }
 
