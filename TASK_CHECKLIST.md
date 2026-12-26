@@ -32,7 +32,7 @@
 
 ## Giai đoạn 2: Quyền riêng tư, Bộ luật cục bộ & Chống bắt nhầm (Privacy & Logic)
 
-- [ ] **Task 2.1: Danh sách loại trừ mặc định (Privacy Blocklist) & Nhật ký minh bạch ẩn danh**
+- [x] **Task 2.1: Danh sách loại trừ mặc định (Privacy Blocklist) & Nhật ký minh bạch ẩn danh**
   - **Mục tiêu:** Cài đặt Blocklist mặc định tại máy (Zalo, Messenger, Telegram, Discord, trình quản lý mật khẩu, từ khóa ẩn danh EN + VI: `Incognito`, `Ẩn danh`, `InPrivate`, `Private Browsing`...). Hễ khớp Blocklist thì bỏ qua tuyệt đối, **không lưu tên tiến trình hay tiêu đề** vào Nhật ký (chỉ ghi mốc thời gian + nhãn `[Đã bỏ qua theo danh sách loại trừ]`). Xây `TransparencyLogService` lưu lịch sử trong RAM (ring buffer).
   - **File / Module tác động:** `src/MochiDesk.App/Models/TransparencyLogEntry.cs`, `src/MochiDesk.App/Services/PrivacyBlocklist.cs`, `src/MochiDesk.App/Services/TransparencyLogService.cs`, `tests/MochiDesk.Tests/PrivacyBlocklistTests.cs`.
   - **Phụ thuộc:** Task 1.2.
