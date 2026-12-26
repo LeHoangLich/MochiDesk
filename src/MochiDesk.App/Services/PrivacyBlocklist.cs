@@ -156,6 +156,91 @@ public sealed class PrivacyBlocklist
         }
     }
 
+    public void LoadCustomRules(IEnumerable<string>? customProcesses, IEnumerable<string>? customKeywords)
+    {
+        lock (_syncRoot)
+        {
+            _blockedProcesses.Clear();
+            foreach (string proc in DefaultBlockedProcesses)
+            {
+                _blockedProcesses.Add(proc);
+            }
+
+            if (customProcesses is not null)
+            {
+                foreach (string proc in customProcesses)
+                {
+                    string normalized = NormalizeProcessName(proc);
+                    if (!string.IsNullOrEmpty(normalized))
+                    {
+                        _blockedProcesses.Add(normalized);
+                    }
+                }
+            }
+
+            _blockedKeywords.Clear();
+            _blockedKeywords.AddRange(DefaultBlockedKeywords);
+
+            if (customKeywords is not null)
+            {
+                foreach (string kw in customKeywords)
+                {
+                    if (string.IsNullOrWhiteSpace(kw))
+                    {
+                        continue;
+                    }
+
+                    string trimmed = kw.Trim();
+                    if (!_blockedKeywords.Any(existing => string.Equals(existing, trimmed, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        _blockedKeywords.Add(trimmed);
+                    }
+                }
+            }
+        }
+    }
+
+    public bool RemoveCustomProcess(string processName)
+    {
+        string normalized = NormalizeProcessName(processName);
+        if (string.IsNullOrEmpty(normalized) ||
+            DefaultBlockedProcesses.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        lock (_syncRoot)
+        {
+            return _blockedProcesses.Remove(normalized);
+        }
+    }
+
+    public bool RemoveCustomKeyword(string keyword)
+    {
+        if (string.IsNullOrWhiteSpace(keyword))
+        {
+            return false;
+        }
+
+        string trimmed = keyword.Trim();
+        if (DefaultBlockedKeywords.Any(d => string.Equals(d, trimmed, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        lock (_syncRoot)
+        {
+            int index = _blockedKeywords.FindIndex(k => string.Equals(k, trimmed, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0)
+            {
+                _blockedKeywords.RemoveAt(index);
+                return true;
+            }
+
+            return false;
+        }
+    }
+
     private static string NormalizeProcessName(string? processName)
     {
         if (string.IsNullOrWhiteSpace(processName))

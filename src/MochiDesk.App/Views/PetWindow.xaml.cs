@@ -50,7 +50,7 @@ public partial class PetWindow : Window
         }
 
         WorkingVisual.Visibility = mood == PetMoodState.Working ? Visibility.Visible : Visibility.Collapsed;
-        PausedVisual.Visibility = mood == PetMoodState.Paused ? Visibility.Visible : Visibility.Collapsed;
+        PausedVisual.Visibility = mood is PetMoodState.Paused or PetMoodState.Idle ? Visibility.Visible : Visibility.Collapsed;
         DistractedVisual.Visibility = mood == PetMoodState.Distracted ? Visibility.Visible : Visibility.Collapsed;
     }
 
