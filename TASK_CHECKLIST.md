@@ -118,7 +118,7 @@
 
 ## Giai đoạn 6: Nâng cấp Giao diện MVP, Animation Mochi, Fullscreen Guard & System Tray
 
-- [ ] **Task 6.1: Mochi Vector 2D có chuyển động nhẹ + Tự im lặng khi Fullscreen + Nhớ vị trí**
+- [x] **Task 6.1: Mochi Vector 2D có chuyển động nhẹ + Tự im lặng khi Fullscreen + Nhớ vị trí**
   - **Mục tiêu:** Nâng cấp tạo hình Mochi Vector 2D trong `PetWindow` với chuyển động nhẹ (nhịp thở, chớp mắt, trạng thái nghỉ `Idle`, tập trung `Working`, ngủ `Paused`, cầm bắp rang `Distracted`), lưu/khôi phục tọa độ kéo-thả theo `WorkArea` chuẩn DPI; bổ sung `FullscreenDetector` (Win32) để tự im lặng/ẩn bong bóng khi có ứng dụng toàn màn hình (họp/thuyết trình).
   - **File / Module tác động:** `src/MochiDesk.App/Services/FullscreenDetector.cs`, `src/MochiDesk.App/Views/PetWindow.xaml`, `src/MochiDesk.App/Views/PetWindow.xaml.cs`, `tests/MochiDesk.Tests/FullscreenDetectorTests.cs`.
   - **Phụ thuộc:** Task 5.2.

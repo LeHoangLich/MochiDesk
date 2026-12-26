@@ -14,6 +14,7 @@ public partial class PetWindow : Window
 {
     private readonly DispatcherTimer _reappearTimer;
     private bool _isPaused;
+    private bool _hasExplicitPosition;
 
     public PetWindow()
     {
@@ -30,13 +31,21 @@ public partial class PetWindow : Window
             Show();
         };
 
-        Loaded += (_, _) => PositionAtBottomRightWorkArea();
+        Loaded += (_, _) =>
+        {
+            if (!_hasExplicitPosition)
+            {
+                PositionAtBottomRightWorkArea();
+            }
+        };
     }
 
     public event EventHandler<bool>? PauseToggled;
     public event EventHandler<TeaseLevel>? TeaseLevelChanged;
     public event EventHandler? OpenLogRequested;
     public event EventHandler? ExitRequested;
+    public event EventHandler? PetClicked;
+    public event EventHandler<(double Left, double Top)>? PositionChanged;
 
     public ContentControl SpeechBubbleHost => SpeechBubbleHostControl;
     public ContextMenu PetMenu => PetContextMenu;
@@ -49,9 +58,32 @@ public partial class PetWindow : Window
             return;
         }
 
+        IdleVisual.Visibility = mood == PetMoodState.Idle ? Visibility.Visible : Visibility.Collapsed;
         WorkingVisual.Visibility = mood == PetMoodState.Working ? Visibility.Visible : Visibility.Collapsed;
-        PausedVisual.Visibility = mood is PetMoodState.Paused or PetMoodState.Idle ? Visibility.Visible : Visibility.Collapsed;
+        PausedVisual.Visibility = mood == PetMoodState.Paused ? Visibility.Visible : Visibility.Collapsed;
         DistractedVisual.Visibility = mood == PetMoodState.Distracted ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public void RestorePosition(double? savedLeft, double? savedTop)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(() => RestorePosition(savedLeft, savedTop));
+            return;
+        }
+
+        if (savedLeft.HasValue && savedTop.HasValue &&
+            double.IsFinite(savedLeft.Value) && double.IsFinite(savedTop.Value))
+        {
+            (double clampedLeft, double clampedTop) = ClampToWorkArea(savedLeft.Value, savedTop.Value);
+            Left = clampedLeft;
+            Top = clampedTop;
+            _hasExplicitPosition = true;
+        }
+        else
+        {
+            PositionAtBottomRightWorkArea();
+        }
     }
 
     public void SetPausedMenuState(bool isPaused)
@@ -100,11 +132,39 @@ public partial class PetWindow : Window
         Top = Math.Max(workArea.Top, workArea.Bottom - Height - 8);
     }
 
+    private (double Left, double Top) ClampToWorkArea(double targetLeft, double targetTop)
+    {
+        Rect workArea = SystemParameters.WorkArea;
+        double maxLeft = Math.Max(workArea.Left, workArea.Right - Width);
+        double maxTop = Math.Max(workArea.Top, workArea.Bottom - Height);
+        double clampedLeft = Math.Clamp(targetLeft, workArea.Left, maxLeft);
+        double clampedTop = Math.Clamp(targetTop, workArea.Top, maxTop);
+        return (clampedLeft, clampedTop);
+    }
+
     private void PetBodyContainer_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
+        if (e.ButtonState != MouseButtonState.Pressed)
         {
-            DragMove();
+            return;
+        }
+
+        double beforeLeft = Left;
+        double beforeTop = Top;
+        DragMove();
+
+        double movedDistance = Math.Abs(Left - beforeLeft) + Math.Abs(Top - beforeTop);
+        if (movedDistance < 3.0)
+        {
+            PetClicked?.Invoke(this, EventArgs.Empty);
+        }
+        else
+        {
+            (double clampedLeft, double clampedTop) = ClampToWorkArea(Left, Top);
+            Left = clampedLeft;
+            Top = clampedTop;
+            _hasExplicitPosition = true;
+            PositionChanged?.Invoke(this, (Left, Top));
         }
     }
 
