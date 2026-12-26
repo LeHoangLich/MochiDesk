@@ -34,6 +34,7 @@ public partial class PetWindow : Window
     }
 
     public event EventHandler<bool>? PauseToggled;
+    public event EventHandler<TeaseLevel>? TeaseLevelChanged;
     public event EventHandler? OpenLogRequested;
     public event EventHandler? ExitRequested;
 
@@ -63,6 +64,19 @@ public partial class PetWindow : Window
 
         _isPaused = isPaused;
         PauseMenuItem.Header = isPaused ? "Tiếp tục theo dõi" : "Tạm dừng theo dõi";
+    }
+
+    public void SetSelectedTeaseLevel(TeaseLevel level)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(() => SetSelectedTeaseLevel(level));
+            return;
+        }
+
+        GentleTeaseMenuItem.IsChecked = level == TeaseLevel.Gentle;
+        FriendlyTeaseMenuItem.IsChecked = level == TeaseLevel.Friendly;
+        SpicyTeaseMenuItem.IsChecked = level == TeaseLevel.Spicy;
     }
 
     public void HideFor(TimeSpan duration)
@@ -99,6 +113,24 @@ public partial class PetWindow : Window
         bool nextPaused = !_isPaused;
         SetPausedMenuState(nextPaused);
         PauseToggled?.Invoke(this, nextPaused);
+    }
+
+    private void TeaseGentleMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        SetSelectedTeaseLevel(TeaseLevel.Gentle);
+        TeaseLevelChanged?.Invoke(this, TeaseLevel.Gentle);
+    }
+
+    private void TeaseFriendlyMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        SetSelectedTeaseLevel(TeaseLevel.Friendly);
+        TeaseLevelChanged?.Invoke(this, TeaseLevel.Friendly);
+    }
+
+    private void TeaseSpicyMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        SetSelectedTeaseLevel(TeaseLevel.Spicy);
+        TeaseLevelChanged?.Invoke(this, TeaseLevel.Spicy);
     }
 
     private void HideOneHourMenuItem_Click(object sender, RoutedEventArgs e)

@@ -41,6 +41,21 @@
                     <MenuItem x:Name="PauseMenuItem"
                               Header="Tạm dừng theo dõi"
                               Click="PauseMenuItem_Click" />
+                    <MenuItem Header="Mức độ cà khịa">
+                        <MenuItem x:Name="GentleTeaseMenuItem"
+                                  Header="Hiền lành"
+                                  IsCheckable="True"
+                                  Click="TeaseGentleMenuItem_Click" />
+                        <MenuItem x:Name="FriendlyTeaseMenuItem"
+                                  Header="Bạn thân nhắc bài"
+                                  IsCheckable="True"
+                                  IsChecked="True"
+                                  Click="TeaseFriendlyMenuItem_Click" />
+                        <MenuItem x:Name="SpicyTeaseMenuItem"
+                                  Header="Cà khịa mặn"
+                                  IsCheckable="True"
+                                  Click="TeaseSpicyMenuItem_Click" />
+                    </MenuItem>
                     <MenuItem Header="Ẩn 1 giờ (Đang họp)"
                               Click="HideOneHourMenuItem_Click" />
                     <MenuItem Header="Xem Nhật ký minh bạch"
