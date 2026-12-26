@@ -102,7 +102,7 @@
 
 ## Giai đoạn 5: Backend Proxy AI (Cloudflare Workers + Gemini Flash-Lite) & Kết nối Client (AI Tier 2)
 
-- [ ] **Task 5.1: Backend Proxy AI trên Cloudflare Workers (`backend/mochi-ai-proxy`)**
+- [x] **Task 5.1: Backend Proxy AI trên Cloudflare Workers (`backend/mochi-ai-proxy`)**
   - **Mục tiêu:** Dựng Cloudflare Worker (TypeScript) nhận `POST /classify` gồm `{ deviceId, focusGoal, processName, sanitizedTitle }`, áp dụng giới hạn 30 lượt/thiết bị/ngày (theo ngày UTC), gọi Gemini Flash-Lite (qua secret `GEMINI_API_KEY`, không nhúng cứng key) trả về JSON `{ category: "Work" | "Distraction", reason }`, kèm kiểm tra độ dài dữ liệu đầu vào.
   - **File / Module tác động:** `backend/mochi-ai-proxy/package.json`, `backend/mochi-ai-proxy/tsconfig.json`, `backend/mochi-ai-proxy/wrangler.toml`, `backend/mochi-ai-proxy/src/index.ts`, `backend/mochi-ai-proxy/src/rateLimit.ts`, `backend/mochi-ai-proxy/src/geminiClient.ts`, `backend/mochi-ai-proxy/test/worker.test.ts`.
   - **Phụ thuộc:** Task 4.3.
