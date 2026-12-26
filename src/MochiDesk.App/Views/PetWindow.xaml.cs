@@ -42,6 +42,8 @@ public partial class PetWindow : Window
 
     public event EventHandler<bool>? PauseToggled;
     public event EventHandler<TeaseLevel>? TeaseLevelChanged;
+    public event EventHandler? OpenSessionPopoverRequested;
+    public event EventHandler? OpenPrivacyCenterRequested;
     public event EventHandler? OpenLogRequested;
     public event EventHandler? ExitRequested;
     public event EventHandler? PetClicked;
@@ -196,6 +198,16 @@ public partial class PetWindow : Window
     private void HideOneHourMenuItem_Click(object sender, RoutedEventArgs e)
     {
         HideFor(TimeSpan.FromHours(1));
+    }
+
+    private void OpenSessionMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        OpenSessionPopoverRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OpenPrivacyCenterMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        OpenPrivacyCenterRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void OpenLogMenuItem_Click(object sender, RoutedEventArgs e)

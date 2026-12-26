@@ -55,6 +55,8 @@
             </Border.Triggers>
             <Border.ContextMenu>
                 <ContextMenu x:Name="PetContextMenu">
+                    <MenuItem Header="Phiên tập trung..."
+                              Click="OpenSessionMenuItem_Click" />
                     <MenuItem x:Name="PauseMenuItem"
                               Header="Tạm dừng theo dõi"
                               Click="PauseMenuItem_Click" />
@@ -75,6 +77,8 @@
                     </MenuItem>
                     <MenuItem Header="Ẩn 1 giờ (Đang họp)"
                               Click="HideOneHourMenuItem_Click" />
+                    <MenuItem Header="Trung tâm Quyền riêng tư &amp; Cài đặt"
+                              Click="OpenPrivacyCenterMenuItem_Click" />
                     <MenuItem Header="Xem Nhật ký minh bạch"
                               Click="OpenLogMenuItem_Click" />
                     <Separator />

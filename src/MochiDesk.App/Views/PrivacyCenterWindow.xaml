@@ -1,0 +1,126 @@
+<Window x:Class="MochiDesk.App.Views.PrivacyCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MochiDesk — Trung tâm Quyền riêng tư &amp; Cài đặt"
+        Width="760"
+        Height="520"
+        MinWidth="620"
+        MinHeight="400"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="14">
+        <TabControl>
+            <!-- Tab 1: General Settings -->
+            <TabItem Header="Cài đặt chung">
+                <StackPanel Margin="14">
+                    <TextBlock Text="Mức độ cà khịa mặc định:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <ComboBox x:Name="TeaseLevelCombo" Width="240" HorizontalAlignment="Left" Margin="0,0,0,12">
+                        <ComboBoxItem Content="Hiền lành" Tag="Gentle" />
+                        <ComboBoxItem Content="Bạn thân nhắc bài" Tag="Friendly" />
+                        <ComboBoxItem Content="Cà khịa mặn" Tag="Spicy" />
+                    </ComboBox>
+
+                    <TextBlock Text="Ngưỡng nhắc khi xao nhãng:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <ComboBox x:Name="ThresholdCombo" Width="240" HorizontalAlignment="Left" Margin="0,0,0,12">
+                        <ComboBoxItem Content="10 giây (Thử nhanh)" Tag="10" />
+                        <ComboBoxItem Content="1 phút" Tag="60" />
+                        <ComboBoxItem Content="2 phút" Tag="120" />
+                        <ComboBoxItem Content="3 phút (Khuyên dùng)" Tag="180" />
+                        <ComboBoxItem Content="5 phút" Tag="300" />
+                    </ComboBox>
+
+                    <CheckBox x:Name="StartWithWindowsCheckBox"
+                              Content="Khởi động MochiDesk cùng Windows"
+                              Margin="0,4,0,14" />
+
+                    <TextBlock Text="Địa chỉ máy chủ phân loại AI (tùy chọn, để trống nếu chỉ dùng luật cục bộ):"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4" />
+                    <TextBox x:Name="ProxyEndpointTextBox"
+                             Width="460"
+                             HorizontalAlignment="Left"
+                             Padding="6,5"
+                             Margin="0,0,0,16" />
+
+                    <Button Content="Lưu cài đặt"
+                            Width="130"
+                            HorizontalAlignment="Left"
+                            Padding="12,7"
+                            Background="#2563EB"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="SaveGeneralButton_Click" />
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 2: Custom Blocklist -->
+            <TabItem Header="Danh sách loại trừ">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Grid.Column="0">
+                        <TextBlock DockPanel.Dock="Top" Text="Ứng dụng loại trừ tùy chỉnh (tên tiến trình):" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Thêm" Padding="12,4" Margin="6,0,0,0" Click="AddBlockedProcessButton_Click" />
+                            <TextBox x:Name="BlockedProcessInput" Padding="6,4" />
+                        </DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Xóa mục đang chọn" Padding="10,5" Margin="0,8,0,0" Click="RemoveBlockedProcessButton_Click" />
+                        <ListBox x:Name="BlockedProcessesListBox" />
+                    </DockPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Từ khóa tiêu đề loại trừ tùy chỉnh:" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Thêm" Padding="12,4" Margin="6,0,0,0" Click="AddBlockedKeywordButton_Click" />
+                            <TextBox x:Name="BlockedKeywordInput" Padding="6,4" />
+                        </DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Xóa mục đang chọn" Padding="10,5" Margin="0,8,0,0" Click="RemoveBlockedKeywordButton_Click" />
+                        <ListBox x:Name="BlockedKeywordsListBox" />
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 3: Permanent Whitelist -->
+            <TabItem Header="Danh sách trắng">
+                <DockPanel Margin="14">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Các cửa sổ bạn đã bấm 'Đang làm việc mà!' sẽ luôn được tính là làm việc:"
+                               Margin="0,0,0,8" />
+                    <Button DockPanel.Dock="Bottom"
+                            Content="Xóa mục đang chọn"
+                            HorizontalAlignment="Left"
+                            Padding="12,6"
+                            Margin="0,8,0,0"
+                            Click="RemoveWhitelistButton_Click" />
+                    <ListBox x:Name="WhitelistListBox" />
+                </DockPanel>
+            </TabItem>
+
+            <!-- Tab 4: AI Sent Log -->
+            <TabItem Header="Đã gửi gì đi">
+                <DockPanel Margin="14">
+                    <TextBlock DockPanel.Dock="Top"
+                               TextWrapping="Wrap"
+                               Foreground="#1E4620"
+                               Margin="0,0,0,8"
+                               Text="Chỉ những tiêu đề mơ hồ đã qua bộ lọc ẩn thông tin nhạy cảm mới được gửi đi. Nhật ký này chỉ giữ trong RAM và tự xóa khi thoát." />
+                    <DataGrid x:Name="AiSentDataGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Thời gian" Binding="{Binding TimeText}" Width="90" />
+                            <DataGridTextColumn Header="Kết quả" Binding="{Binding CategoryText}" Width="120" />
+                            <DataGridTextColumn Header="Nội dung đã lọc gửi đi" Binding="{Binding SummaryText}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

@@ -124,7 +124,7 @@
   - **Phụ thuộc:** Task 5.2.
   - **Cách kiểm chứng (DoD):** `dotnet build` & `dotnet test` xanh; chạy thực tế trên Windows 11 xác nhận animation nhẹ không tăng CPU nhàn rỗi, mở lại app nhớ đúng vị trí pet, và không hiện bong bóng khi đang mở ứng dụng Fullscreen.
 
-- [ ] **Task 6.2: Popover Phiên tập trung, Trung tâm Quyền riêng tư & Khay hệ thống (System Tray)**
+- [x] **Task 6.2: Popover Phiên tập trung, Trung tâm Quyền riêng tư & Khay hệ thống (System Tray)**
   - **Mục tiêu:** Xây dựng đầy đủ giao diện tương tác MVP: (1) Popover bắt đầu/tạm dừng/kết thúc Phiên tập trung (mục tiêu + 25/45/60p + đếm ngược); (2) Trung tâm Quyền riêng tư & Cài đặt (thêm/xóa Blocklist & Whitelist, chỉnh ngưỡng nhắc 1–5 phút, bật/tắt *"Khởi động cùng Windows"*, và xem Nhật ký *"Đã gửi gì đi"*); (3) Biểu tượng System Tray ở khay góc dưới phải màn hình để mở nhanh / hiện lại Mochi / thoát app.
   - **File / Module tác động:** `src/MochiDesk.App/Services/StartupRegistrationService.cs`, `src/MochiDesk.App/Services/TrayIconService.cs`, `src/MochiDesk.App/Views/FocusSessionPopover.xaml/.cs`, `src/MochiDesk.App/Views/PrivacyCenterWindow.xaml/.cs`, `src/MochiDesk.App/Views/LogWindow.xaml/.cs`, `src/MochiDesk.App/App.xaml.cs`, `tests/MochiDesk.Tests/StartupRegistrationTests.cs`.
   - **Phụ thuộc:** Task 6.1.

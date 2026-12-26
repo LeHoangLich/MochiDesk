@@ -49,18 +49,25 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,12,0,0">
-            <Button Content="Xóa nhật ký"
-                    Padding="14,6"
-                    Margin="0,0,8,0"
-                    Click="ClearButton_Click" />
-            <Button Content="Đóng"
-                    Padding="18,6"
-                    IsDefault="True"
-                    Click="CloseButton_Click" />
-        </StackPanel>
+        <DockPanel Grid.Row="2"
+                   Margin="0,12,0,0">
+            <CheckBox x:Name="AiOnlyCheckBox"
+                      DockPanel.Dock="Left"
+                      VerticalAlignment="Center"
+                      Content="Chỉ hiển thị mục đã gửi AI"
+                      Checked="AiOnlyCheckBox_Changed"
+                      Unchecked="AiOnlyCheckBox_Changed" />
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <Button Content="Xóa nhật ký"
+                        Padding="14,6"
+                        Margin="0,0,8,0"
+                        Click="ClearButton_Click" />
+                <Button Content="Đóng"
+                        Padding="18,6"
+                        IsDefault="True"
+                        Click="CloseButton_Click" />
+            </StackPanel>
+        </DockPanel>
     </Grid>
 </Window>
