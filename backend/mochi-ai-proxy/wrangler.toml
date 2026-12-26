@@ -1,0 +1,15 @@
+name = "mochi-ai-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-01-29"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+DAILY_LIMIT_PER_DEVICE = "30"
+
+# Configure a Cloudflare KV namespace for production daily quota persistence:
+# [[kv_namespaces]]
+# binding = "QUOTA_KV"
+# id = "<your-kv-namespace-id>"
+#
+# Set secret via CLI (never commit API keys):
+# npx wrangler secret put GEMINI_API_KEY
