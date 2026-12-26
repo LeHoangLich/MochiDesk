@@ -34,7 +34,12 @@ public partial class LogWindow : Window
     private void LoadExistingEntries()
     {
         _rows.Clear();
-        foreach (TransparencyLogEntry entry in _logService.GetEntries())
+        bool aiOnly = AiOnlyCheckBox.IsChecked == true;
+        IEnumerable<TransparencyLogEntry> source = aiOnly
+            ? _logService.GetAiSentEntries()
+            : _logService.GetEntries();
+
+        foreach (TransparencyLogEntry entry in source)
         {
             _rows.Add(LogRow.FromEntry(entry));
         }
@@ -48,7 +53,17 @@ public partial class LogWindow : Window
             return;
         }
 
+        if (AiOnlyCheckBox.IsChecked == true && entry.Action != TransparencyLogAction.AiSent)
+        {
+            return;
+        }
+
         _rows.Insert(0, LogRow.FromEntry(entry));
+    }
+
+    private void AiOnlyCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        LoadExistingEntries();
     }
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
