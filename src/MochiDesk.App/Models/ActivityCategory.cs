@@ -15,6 +15,7 @@ public enum ActivityCategory
 /// </summary>
 public enum PetMoodState
 {
+    Idle,
     Working,
     Paused,
     Distracted

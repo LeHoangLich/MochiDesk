@@ -92,7 +92,7 @@
   - **Phụ thuộc:** Task 4.1.
   - **Cách kiểm chứng (DoD):** Unit test pass 100% với mẫu chứa email, SĐT, số tài khoản, URL token — khẳng định 0% thông tin nhạy cảm lọt qua đầu ra `Sanitize()`.
 
-- [ ] **Task 4.3: Động cơ Phiên tập trung (`FocusSessionService`) & Chế độ chờ ngoài phiên**
+- [x] **Task 4.3: Động cơ Phiên tập trung (`FocusSessionService`) & Chế độ chờ ngoài phiên**
   - **Mục tiêu:** Quản lý vòng đời Phiên tập trung (mục tiêu phiên, thời lượng 25/45/60 phút hoặc tùy chỉnh, Bắt đầu / Tạm dừng / Kết thúc, đếm ngược, ngưỡng nhắc mặc định 3 phút). Khi chưa bật phiên, Mochi ở chế độ thư giãn (`Idle`) và không theo dõi/không làm phiền; đồng bộ Whitelist vĩnh viễn và Blocklist tùy chỉnh từ `SettingsStore`.
   - **File / Module tác động:** `src/MochiDesk.App/Models/FocusSession.cs`, `src/MochiDesk.App/Services/FocusSessionService.cs`, `src/MochiDesk.App/Services/FocusTrackerService.cs`, `src/MochiDesk.App/Services/PrivacyBlocklist.cs`, `src/MochiDesk.App/Services/LocalContextClassifier.cs`, `tests/MochiDesk.Tests/FocusSessionTests.cs`.
   - **Phụ thuộc:** Task 4.2.
