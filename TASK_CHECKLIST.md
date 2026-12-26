@@ -140,7 +140,7 @@
 
 ## Giai đoạn 7: Đóng gói `.exe` Độc lập & Bộ Tài liệu Bàn giao Khách hàng
 
-- [ ] **Task 7.1: Đóng gói Single-File Self-Contained `.exe` (`win-x64`) & Kiểm thử môi trường sạch**
+- [x] **Task 7.1: Đóng gói Single-File Self-Contained `.exe` (`win-x64`) & Kiểm thử môi trường sạch**
   - **Mục tiêu:** Cấu hình publish `win-x64` (`PublishSingleFile=true`, `SelfContained=true`) và script đóng gói xuất 1 file `MochiDesk.exe` chạy độc lập không cần cài `.NET Runtime`; kiểm thử chạy từ thư mục sạch ở DPI 125%–150%.
   - **File / Module tác động:** `src/MochiDesk.App/MochiDesk.App.csproj`, `scripts/publish-win-x64.ps1`.
   - **Phụ thuộc:** Task 6.3.

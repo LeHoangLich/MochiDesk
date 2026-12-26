@@ -25,3 +25,6 @@ Desktop.ini
 node_modules/
 .wrangler/
 .dev.vars
+
+# Release packaging output
+dist/
