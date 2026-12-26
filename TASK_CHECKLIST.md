@@ -22,7 +22,7 @@
   - **Phụ thuộc:** Task 0.1.
   - **Cách kiểm chứng (DoD):** `dotnet build` và `dotnet test` xanh 100%, không lỗi cấu hình; chạy thử `dotnet run` mở được tiến trình WPF nền.
 
-- [ ] **Task 1.2: Bộ theo dõi cửa sổ Event-Driven (Win32 `SetWinEventHook`)**
+- [x] **Task 1.2: Bộ theo dõi cửa sổ Event-Driven (Win32 `SetWinEventHook`)**
   - **Mục tiêu:** Đọc tên tiến trình (`ProcessName`) và tiêu đề cửa sổ đang active (`WindowTitle`) bằng cơ chế lắng nghe sự kiện hệ điều hành (`EVENT_SYSTEM_FOREGROUND`, `EVENT_OBJECT_NAMECHANGE`) thay vì polling vòng lặp; tự bỏ qua cửa sổ của chính MochiDesk và giải phóng hook sạch khi thoát.
   - **File / Module tác động:** `src/MochiDesk.App/Models/WindowContext.cs`, `src/MochiDesk.App/Services/NativeWindowInterop.cs`, `src/MochiDesk.App/Services/ActiveWindowMonitor.cs`.
   - **Phụ thuộc:** Task 1.1.

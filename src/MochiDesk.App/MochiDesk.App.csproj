@@ -9,4 +9,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MochiDesk.Tests" />
+  </ItemGroup>
+
 </Project>
