@@ -146,7 +146,7 @@
   - **Phụ thuộc:** Task 6.3.
   - **Cách kiểm chứng (DoD):** Chạy script xuất thành công `MochiDesk.exe` duy nhất, mở lên chạy đầy đủ tính năng không lỗi thiếu thư viện.
 
-- [ ] **Task 7.2: Đóng gói Bộ tài liệu bàn giao (`.docx` khách hàng 0% IT có ảnh khoanh số + Tài liệu kỹ thuật nội bộ)**
+- [x] **Task 7.2: Đóng gói Bộ tài liệu bàn giao (`.docx` khách hàng 0% IT có ảnh khoanh số + Tài liệu kỹ thuật nội bộ)**
   - **Mục tiêu:** Tách bạch hoàn toàn 2 gói tài liệu bàn giao: (1) `docs/handover/MochiDesk_Tai_Lieu_Ban_Giao.docx` đủ 7 phần bắt buộc, 0% thuật ngữ IT, ảnh chụp thật 100% có khung khoanh vùng & đánh số bước khớp hướng dẫn; (2) `docs/TECHNICAL_HANDOVER.md` dành cho kỹ thuật nội bộ (cấu trúc mã nguồn, lệnh build/publish, deploy Cloudflare Workers, biến môi trường `GEMINI_API_KEY` và cảnh báo trần chi phí *Billing Alert*).
   - **File / Module tác động:** `docs/handover/MochiDesk_Tai_Lieu_Ban_Giao.docx`, `docs/TECHNICAL_HANDOVER.md`, `README.md`.
   - **Phụ thuộc:** Task 7.1.
