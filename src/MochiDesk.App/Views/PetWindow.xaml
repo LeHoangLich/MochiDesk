@@ -35,7 +35,24 @@
                 Background="#01000000"
                 CornerRadius="44"
                 Cursor="Hand"
+                RenderTransformOrigin="0.5,1"
                 MouseLeftButtonDown="PetBodyContainer_MouseLeftButtonDown">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="BreathingScale" ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+            <Border.Triggers>
+                <EventTrigger RoutedEvent="Border.Loaded">
+                    <BeginStoryboard>
+                        <Storyboard Timeline.DesiredFrameRate="15" RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetName="BreathingScale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             From="1.0"
+                                             To="1.03"
+                                             Duration="0:0:1.3" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Border.Triggers>
             <Border.ContextMenu>
                 <ContextMenu x:Name="PetContextMenu">
                     <MenuItem x:Name="PauseMenuItem"
@@ -67,8 +84,26 @@
             </Border.ContextMenu>
 
             <Grid Width="92" Height="96">
+                <!-- Idle / Relaxing outside session state -->
+                <Grid x:Name="IdleVisual" Visibility="Visible">
+                    <Ellipse Width="78" Height="68" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                             Fill="#F5F7FA" Stroke="#475569" StrokeThickness="2.5" />
+                    <Ellipse Width="20" Height="21" Margin="14,10,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                             Fill="#E2E8F0" Stroke="#475569" StrokeThickness="2.5" />
+                    <Ellipse Width="20" Height="21" Margin="0,10,14,0" VerticalAlignment="Top" HorizontalAlignment="Right"
+                             Fill="#E2E8F0" Stroke="#475569" StrokeThickness="2.5" />
+                    <!-- Relaxed happy eyes (^ ^) -->
+                    <Path Data="M 25,49 Q 30,43 35,49" Stroke="#334155" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    <Path Data="M 57,49 Q 62,43 67,49" Stroke="#334155" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    <Ellipse Width="10" Height="6" Margin="18,55,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Fill="#F7A8B8" Opacity="0.7" />
+                    <Ellipse Width="10" Height="6" Margin="0,55,18,0" VerticalAlignment="Top" HorizontalAlignment="Right" Fill="#F7A8B8" Opacity="0.7" />
+                    <Path Data="M 41,57 Q 46,62 51,57" Stroke="#475569" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    <Ellipse Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"
+                             Fill="#3B82F6" Stroke="White" StrokeThickness="2" ToolTip="Đang thư giãn (chờ phiên)" />
+                </Grid>
+
                 <!-- Working state -->
-                <Grid x:Name="WorkingVisual" Visibility="Visible">
+                <Grid x:Name="WorkingVisual" Visibility="Collapsed">
                     <Ellipse Width="78" Height="70" VerticalAlignment="Bottom" HorizontalAlignment="Center"
                              Fill="#FFF6E8" Stroke="#4B3B2B" StrokeThickness="2.5" />
                     <!-- Ears -->
