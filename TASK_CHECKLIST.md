@@ -108,7 +108,7 @@
   - **Phụ thuộc:** Task 4.3.
   - **Cách kiểm chứng (DoD):** Build/typecheck TypeScript sạch; unit test Worker pass 100% (phân loại hợp lệ, chặn HTTP 429 khi vượt 30 lượt/ngày, chặn HTTP 400 khi payload sai/quá dài).
 
-- [ ] **Task 5.2: Tầng gọi AI Client (`AiProxyClient`) kèm Cache cục bộ & Fallback an toàn**
+- [x] **Task 5.2: Tầng gọi AI Client (`AiProxyClient`) kèm Cache cục bộ & Fallback an toàn**
   - **Mục tiêu:** Chỉ gọi Proxy cho các cửa sổ `Ambiguous` trong Phiên tập trung theo đúng thứ tự: kiểm tra `AiClassificationCache` -> lọc `TitleSanitizer` -> gọi Cloudflare Worker (timeout 5 giây) -> lưu cache và ghi Nhật ký *"Đã gửi gì đi"*. Mọi tình huống mất mạng, timeout, HTTP 429 hết quota hoặc chưa cấu hình Proxy đều âm thầm fallback về luật cục bộ, không văng thông báo lỗi kỹ thuật.
   - **File / Module tác động:** `src/MochiDesk.App/Services/AiProxyClient.cs`, `src/MochiDesk.App/Services/FocusTrackerService.cs`, `tests/MochiDesk.Tests/AiProxyClientTests.cs`.
   - **Phụ thuộc:** Task 5.1.

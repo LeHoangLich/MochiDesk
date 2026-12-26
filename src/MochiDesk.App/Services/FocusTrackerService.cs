@@ -13,12 +13,14 @@ public sealed class FocusTrackerService : IDisposable
     private readonly LocalContextClassifier _classifier;
     private readonly TransparencyLogService _logService;
     private readonly FocusSessionService? _sessionService;
+    private readonly IAiContextResolver? _aiResolver;
     private readonly bool _requireActiveSession;
     private readonly Action<string>? _onPermanentWhitelistAdded;
     private readonly Func<DateTimeOffset> _clock;
     private readonly Timer _distractionTimer;
     private readonly object _syncRoot = new();
 
+    private CancellationTokenSource? _aiCts;
     private DateTimeOffset? _distractionStartedAt;
     private bool _distractionNotified;
     private bool _disposed;
@@ -31,7 +33,8 @@ public sealed class FocusTrackerService : IDisposable
         Func<DateTimeOffset>? clock = null,
         FocusSessionService? sessionService = null,
         bool requireActiveSession = false,
-        Action<string>? onPermanentWhitelistAdded = null)
+        Action<string>? onPermanentWhitelistAdded = null,
+        IAiContextResolver? aiResolver = null)
     {
         _blocklist = blocklist ?? throw new ArgumentNullException(nameof(blocklist));
         _classifier = classifier ?? throw new ArgumentNullException(nameof(classifier));
@@ -41,6 +44,7 @@ public sealed class FocusTrackerService : IDisposable
         _sessionService = sessionService;
         _requireActiveSession = requireActiveSession;
         _onPermanentWhitelistAdded = onPermanentWhitelistAdded;
+        _aiResolver = aiResolver;
 
         if (_requireActiveSession)
         {
@@ -68,6 +72,7 @@ public sealed class FocusTrackerService : IDisposable
     public bool IsPaused { get; private set; }
     public WindowContext? CurrentTrackedContext { get; private set; }
     public ActivityCategory? CurrentCategory { get; private set; }
+    internal Task? PendingAiTask { get; private set; }
 
     public void SetDistractionThreshold(TimeSpan threshold)
     {
@@ -87,6 +92,8 @@ public sealed class FocusTrackerService : IDisposable
         ArgumentNullException.ThrowIfNull(context);
 
         PetMoodState? moodToEmit = null;
+        CancellationTokenSource? aiCtsToStart = null;
+        string focusGoal = string.Empty;
 
         lock (_syncRoot)
         {
@@ -99,6 +106,8 @@ public sealed class FocusTrackerService : IDisposable
             {
                 return;
             }
+
+            CancelPendingAiInternal();
 
             if (_blocklist.IsBlocked(context))
             {
@@ -129,6 +138,13 @@ public sealed class FocusTrackerService : IDisposable
                 {
                     ResetDistractionTracking();
                     moodToEmit = SetMoodInternal(PetMoodState.Working);
+
+                    if (result.Category == ActivityCategory.Ambiguous && _aiResolver is not null)
+                    {
+                        focusGoal = _sessionService?.GetSnapshot().Goal ?? string.Empty;
+                        _aiCts = new CancellationTokenSource();
+                        aiCtsToStart = _aiCts;
+                    }
                 }
             }
         }
@@ -136,6 +152,11 @@ public sealed class FocusTrackerService : IDisposable
         if (moodToEmit.HasValue)
         {
             MoodChanged?.Invoke(this, moodToEmit.Value);
+        }
+
+        if (aiCtsToStart is not null && _aiResolver is not null)
+        {
+            PendingAiTask = ResolveAmbiguousWithAiAsync(context, focusGoal, aiCtsToStart.Token);
         }
     }
 
@@ -262,6 +283,7 @@ public sealed class FocusTrackerService : IDisposable
             }
 
             _disposed = true;
+            CancelPendingAiInternal();
             if (_sessionService is not null)
             {
                 _sessionService.SessionChanged -= OnSessionChanged;
@@ -270,6 +292,75 @@ public sealed class FocusTrackerService : IDisposable
             _distractionTimer.Stop();
             _distractionTimer.Dispose();
         }
+    }
+
+    private async Task ResolveAmbiguousWithAiAsync(WindowContext context, string focusGoal, CancellationToken cancellationToken)
+    {
+        if (_aiResolver is null)
+        {
+            return;
+        }
+
+        AiClassificationOutcome outcome;
+        try
+        {
+            outcome = await _aiResolver.ResolveAmbiguousAsync(context, focusGoal, cancellationToken);
+        }
+        catch
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested || outcome.UsedFallback)
+        {
+            return;
+        }
+
+        lock (_syncRoot)
+        {
+            if (_disposed || IsPaused || cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (_requireActiveSession && _sessionService?.State != FocusSessionState.Running)
+            {
+                return;
+            }
+
+            if (CurrentTrackedContext?.WindowHandle != context.WindowHandle ||
+                !string.Equals(CurrentTrackedContext.WindowTitle, context.WindowTitle, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            CurrentCategory = outcome.Category;
+            if (outcome.Category == ActivityCategory.Distraction)
+            {
+                _distractionStartedAt = _clock();
+                _distractionNotified = false;
+                _distractionTimer.Start();
+            }
+        }
+    }
+
+    private void CancelPendingAiInternal()
+    {
+        if (_aiCts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _aiCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        _aiCts.Dispose();
+        _aiCts = null;
     }
 
     private void OnSessionChanged(object? sender, FocusSessionSnapshot snapshot)
