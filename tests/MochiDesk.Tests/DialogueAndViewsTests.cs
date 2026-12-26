@@ -14,12 +14,24 @@ public class DialogueAndViewsTests
     {
         var repo = new DialogueRepository(new Random(42));
 
+        Assert.True(DialogueRepository.GetLineCount(level) >= 15);
+
         string first = repo.GetNextDistractionLine(level);
         string second = repo.GetNextDistractionLine(level);
 
         Assert.False(string.IsNullOrWhiteSpace(first));
         Assert.False(string.IsNullOrWhiteSpace(second));
         Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void DialogueRepository_GetSessionCompletedLine_IncludesGoal()
+    {
+        var repo = new DialogueRepository(new Random(7));
+        string line = repo.GetSessionCompletedLine("Hoàn thiện báo cáo quý");
+
+        Assert.False(string.IsNullOrWhiteSpace(line));
+        Assert.Contains("Hoàn thiện báo cáo quý", line);
     }
 
     [Fact]
