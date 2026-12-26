@@ -60,7 +60,7 @@
   - **Phụ thuộc:** Task 3.1.
   - **Cách kiểm chứng (DoD):** Khi xao nhãng quá ngưỡng, pet đổi trạng thái + hiện bong bóng tiếng Việt rồi tự ẩn không cướp focus; bấm *"Đang làm việc mà!"* tắt nhắc nhở và ghi nhận Whitelist; `LogWindow` hiển thị đúng và ẩn hoàn toàn tiêu đề của Blocklist.
 
-- [ ] **Task 3.3: Tích hợp hoàn chỉnh Tech Spike & Nghiệm thu hiệu năng PoC**
+- [x] **Task 3.3: Tích hợp hoàn chỉnh Tech Spike & Nghiệm thu hiệu năng PoC**
   - **Mục tiêu:** Nối trọn luồng đầu-cuối trong `App.xaml.cs`, kiểm tra vòng đời tài nguyên khi thoát app, đo RAM/CPU thực tế trên Task Manager và cập nhật hướng dẫn chạy/kiểm thử PoC trong `README.md`.
   - **File / Module tác động:** `src/MochiDesk.App/App.xaml.cs`, `README.md`.
   - **Phụ thuộc:** Task 3.2.
