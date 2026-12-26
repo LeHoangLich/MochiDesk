@@ -16,7 +16,7 @@
 
 ## Giai đoạn 1: Nền tảng & Lõi đọc ngữ cảnh cục bộ (Core Engine)
 
-- [ ] **Task 1.1: Khởi tạo Solution WPF (.NET 8) & Project Unit Test**
+- [x] **Task 1.1: Khởi tạo Solution WPF (.NET 8) & Project Unit Test**
   - **Mục tiêu:** Dựng cấu trúc Solution gồm app WPF `net8.0-windows` (bật `PerMonitorV2` DPI-aware để không lệch tọa độ trên màn hình 125%–150%) và project test xUnit.
   - **File / Module tác động:** `MochiDesk.sln`, `src/MochiDesk.App/MochiDesk.App.csproj`, `src/MochiDesk.App/App.xaml`, `src/MochiDesk.App/App.xaml.cs`, `src/MochiDesk.App/app.manifest`, `tests/MochiDesk.Tests/MochiDesk.Tests.csproj`.
   - **Phụ thuộc:** Task 0.1.
