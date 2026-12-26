@@ -86,7 +86,7 @@
   - **Phụ thuộc:** Task 4.0.
   - **Cách kiểm chứng (DoD):** Unit test pass 100% cho lưu/đọc JSON, khôi phục khi file rỗng/lỗi, cache hit/miss và hết hạn TTL.
 
-- [ ] **Task 4.2: Bộ lọc ẩn thông tin nhạy cảm (`Regex Sanitizer`) & Nhật ký *"Đã gửi gì đi"***
+- [x] **Task 4.2: Bộ lọc ẩn thông tin nhạy cảm (`Regex Sanitizer`) & Nhật ký *"Đã gửi gì đi"***
   - **Mục tiêu:** Xây dựng `TitleSanitizer` tự động xóa email, SĐT VN/quốc tế, dãy số dài >= 9 ký tự (số tài khoản/thẻ/CCCD), query/token trên URL và chuỗi tài liệu nhạy cảm ngay trên máy trước khi gọi AI; mở rộng `TransparencyLogService` thêm loại `AiSent` lưu nguyên văn payload đã lọc (chỉ giữ trong RAM phiên chạy, tự xóa khi thoát app).
   - **File / Module tác động:** `src/MochiDesk.App/Services/TitleSanitizer.cs`, `src/MochiDesk.App/Models/TransparencyLogEntry.cs`, `src/MochiDesk.App/Services/TransparencyLogService.cs`, `tests/MochiDesk.Tests/TitleSanitizerTests.cs`.
   - **Phụ thuộc:** Task 4.1.

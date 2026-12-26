@@ -7,7 +7,8 @@ public enum TransparencyLogAction
 {
     Blocked,
     Classified,
-    Whitelisted
+    Whitelisted,
+    AiSent
 }
 
 /// <summary>
